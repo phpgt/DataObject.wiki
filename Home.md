@@ -13,6 +13,6 @@ The best example of how this library fits in with other PHP.Gt repositories is w
 
 ***
 
-Take a look at some [[examples]].
+Learn about [[using DataObjects]] in your projects.
 
 [fetch]: https://www.php.gt/fetch

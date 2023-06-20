@@ -1,6 +1,6 @@
 Throughout PHP.Gt repositories, a consistent way to transfer object data was required that could take advantage of immutable type safety. This library was introduced to allow individual repositories to depend on and extend the `DataObject` class.
 
-[Data Transfer Objects (DTOs)](https://en.wikipedia.org/wiki/Data_transfer_object) are a design pattern that facilitates transfer of data between different layers of an application. This library introduces the `DataObject` class which can be built from an existing associative array or standard object, using the `DataObjectBuilder` class.
+A [Data Transfer Object (DTO)](https://en.wikipedia.org/wiki/Data_transfer_object) in a programming language is a design pattern that facilitates transfer of data between different layers of an application. This library introduces the `DataObject` class which can be built from an existing associative array or standard object, using the `DataObjectBuilder` class.
 
 A `DataObject` has the following features:
 

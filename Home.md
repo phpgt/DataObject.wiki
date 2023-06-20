@@ -13,6 +13,6 @@ The best example of how this library fits in with other PHP.Gt repositories is w
 
 ***
 
-Take a look at some [[simple examples]].
+Take a look at some [[examples]].
 
 [fetch]: https://www.php.gt/fetch

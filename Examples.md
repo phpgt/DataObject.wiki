@@ -1,100 +1,105 @@
-## 1. Build an object up and convert it to JSON
+This page collects a few small complete examples.
+
+## 1. Build a DTO and serialise it to JSON
 
 ```php
-use Gt\DataObject\DataObject;
+use GT\DataObject\DataObject;
 
-$obj = (new DataObject())
+$user = (new DataObject())
+	->with("id", 105)
 	->with("name", "Cody")
-	->with("colour", "orange")
-	->with("food", [
-		"biscuits",
-		"mushrooms",
-		"corn on the cob",
-	]);
+	->with("roles", ["author", "editor"]);
 
-echo json_encode($obj), PHP_EOL;
-
+echo json_encode($user), PHP_EOL;
 ```
 
 Output:
 
 ```json
-{"name":"Cody","colour":"orange","food":["biscuits","mushrooms","corn on the cob"]}
+{"id":105,"name":"Cody","roles":["author","editor"]}
 ```
 
-## 2. Build a `DataObject` from a JSON string
+## 2. Start from decoded JSON
 
 ```php
-use Gt\DataObject\DataObjectBuilder;
+use GT\DataObject\DataObjectBuilder;
 
-$jsonString = '{"name":"Cody","colour":"orange","food":["biscuits","mushrooms","corn on the cob"]}';
+$json = <<<'JSON'
+{
+	"name": "Cody",
+	"address": {
+		"town": "Leeds"
+	},
+	"food": [
+		"biscuits",
+		"mushrooms"
+	]
+}
+JSON;
 
 $builder = new DataObjectBuilder();
-$obj = $builder->fromObject(json_decode($jsonString));
+$user = $builder->fromObject(json_decode($json));
 
-echo "Hello, ",
-	$obj->getString("name"),
-	"! Your favourite food is ",
-	$obj->getArray("food")[0],
-	PHP_EOL;
+echo $user->getString("name"), PHP_EOL;
+echo $user->getObject("address")?->getString("town"), PHP_EOL;
+echo $user->getArray("food")[0], PHP_EOL;
 ```
 
-Output:
-
-```
-Hello, Cody! Your favourite food is biscuits
-```
-
-## 3. Type casting
+## 3. Remove private fields before passing data on
 
 ```php
-use Gt\DataObject\DataObject;
+use GT\DataObject\DataObject;
 
-require __DIR__ . "/../vendor/autoload.php";
+$user = (new DataObject())
+	->with("name", "Cody")
+	->with("email", "cody@example.com")
+	->with("creditCard", "4111 1111 1111 1111");
 
-// Set an object with all string values, similar to a web requests:
-$obj = new DataObject();
-$obj = $obj->with("one", "1");
-$obj = $obj->with("two", "two");
-$obj = $obj->with("pi", "3.14159");
-
-// Automatically cast to int:
-
-$int1 = $obj->getInt("one");
-$int2 = $obj->getInt("two");
-$int3 = $obj->getInt("pi");
-
-echo "One: $int1, two: $int2, three: $int3", PHP_EOL;
+$shippingCopy = $user->without("creditCard");
 ```
 
-Output:
+`$user` still contains the original data. `$shippingCopy` is a separate immutable object without the sensitive key.
 
-```
-One: 1, two: 0, three: 3
-```
-
-Note how the decimal data is lost in the cast to int, but how the original data is not lost.
-
-## 4. Type safety within arrays
+## 4. Cast each element of an array
 
 ```php
-use Gt\DataObject\DataObject;
+use GT\DataObject\DataObject;
 
-$obj = new DataObject();
-$obj = $obj->with("arrayOfData", [
-	1,
-	2,
-	3.14159,
-]);
+$scores = (new DataObject())
+	->with("scores", ["1", "2", "3.14159"]);
 
-echo "The third element in the array is: ",
-	$obj->getArray("arrayOfData", "int")[2], // note the type check of "int"
-	PHP_EOL;
+$wholeNumbers = $scores->getArray("scores", "int");
+print_r($wholeNumbers);
 ```
 
 Output:
 
-```
-The third element in the array is: 3
+```text
+Array
+(
+    [0] => 1
+    [1] => 2
+    [2] => 3
+)
 ```
 
+## 5. Build a custom subclass from an object
+
+```php
+use GT\DataObject\DataObject;
+use GT\DataObject\DataObjectBuilder;
+
+class UserData extends DataObject {}
+
+$source = (object)[
+	"name" => "Cody",
+	"profile" => (object)[
+		"town" => "Leeds",
+	],
+];
+
+$builder = new DataObjectBuilder();
+$user = $builder->fromObject($source, UserData::class);
+```
+
+Both `$user` and `$user->getObject("profile")` will be instances of `UserData`.
